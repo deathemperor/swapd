@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Antigravity is a provider: `--provider antigravity` lists, measures, adds and switches Google accounts signed in to Antigravity. Its one shared login is the macOS keychain item every Antigravity client reads; off macOS swapd uses the file the CLI falls back to without a keyring, which is untested. Usage comes from `agy usage` (1.5.22 or newer), run as each account in a private home that keeps no token, so swapd never sends an Antigravity token itself; the Gemini group's 5-hour and weekly limits are the account's windows, and other groups (`Claude/GPT`) are named ones. Sign-in stays Antigravity's own: sign in there, then `add`. `ignite`, `run`, `add-token` and `add-oauth` are not supported.
+
+- `list` waits one second in all, not one per provider, for a switch in flight.
+
 ## 0.3.5 — 2026-11-26
 
 - An account whose subscription lapsed reads `no-subscription` instead of an endless `http-403`/`http-429` backoff. Its login still works and refreshes, but the usage endpoint answers 403 `oauth_not_allowed_for_organization` for a `claude_free` organization, so a downgraded account sat `stale` behind three-day-old windows and a `Max 20x` label, looking throttled. A later 429 no longer overwrites the reason; the next good fetch, after a resubscribe, clears it.

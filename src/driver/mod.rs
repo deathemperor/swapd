@@ -1,6 +1,7 @@
 //! The provider `Driver` trait, its supporting types, and the registry the
 //! verbs resolve a provider through.
 
+pub mod antigravity;
 pub mod claude;
 pub mod fsutil;
 pub mod gemini;
@@ -25,10 +26,14 @@ pub struct Login {
 
 /// Keys naming the refresh token in the envelopes swapd itself writes (the
 /// Claude envelope is Claude Code's blob plus `oauthAccount`; the Gemini
-/// envelope is `{oauth_creds, google_account}`), so reading them is core
-/// reading its own format, not a provider's token.
-const REFRESH_TOKEN_POINTERS: [&str; 2] =
-    ["/claudeAiOauth/refreshToken", "/oauth_creds/refresh_token"];
+/// envelope is `{oauth_creds, google_account}`; Antigravity's is the CLI's
+/// own `{token, …}`), so reading them is core reading its own format, not a
+/// provider's token.
+const REFRESH_TOKEN_POINTERS: [&str; 3] = [
+    "/claudeAiOauth/refreshToken",
+    "/oauth_creds/refresh_token",
+    "/token/refresh_token",
+];
 
 impl Login {
     /// The envelope's non-empty refresh token, when it carries one.
@@ -693,6 +698,7 @@ pub fn registry(env: &Env) -> Vec<Box<dyn Driver>> {
     vec![
         Box::new(claude::live::ClaudeDriver::default_for_platform(env)),
         Box::new(gemini::GeminiDriver::default_for_platform(env)),
+        Box::new(antigravity::AntigravityDriver::default_for_platform(env)),
     ]
 }
 
@@ -705,7 +711,7 @@ pub fn by_id(id: &str, env: &Env) -> Option<Box<dyn Driver>> {
 /// validates `<provider>.<key>`) does not have to invent an `Env` to build a
 /// driver it will not use.
 pub fn provider_ids() -> &'static [&'static str] {
-    &["claude", "gemini"]
+    &["claude", "gemini", "antigravity"]
 }
 
 #[cfg(test)]
@@ -812,7 +818,7 @@ mod tests {
         };
         let env = Env::current(&home);
         let drivers = registry(&env);
-        assert_eq!(drivers.len(), 2);
+        assert_eq!(drivers.len(), 3);
         assert_eq!(drivers[0].id(), "claude");
         assert!(by_id("claude", &env).is_some());
         assert!(by_id("gemini", &env).is_some());

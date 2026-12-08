@@ -4,7 +4,8 @@
 //! On macOS it is one login-keychain item, whichever Antigravity client wrote
 //! it and whatever `GEMINI_HOME` that client ran under (measured on 1.5.25).
 //! `go-keyring` writes the item, wrapping the JSON in base64 behind a prefix.
-//! Elsewhere it is the file the CLI falls back to without a keyring.
+//! Elsewhere swapd uses the file the CLI falls back to without a keyring;
+//! whether a Linux or Windows client keeps its login there is unmeasured.
 
 use std::fs;
 use std::io::ErrorKind;

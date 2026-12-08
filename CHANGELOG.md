@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Antigravity is a provider: `--provider antigravity` lists, measures, adds, switches and rotates Google accounts signed in to Antigravity. Its one shared login is the macOS keychain item every Antigravity client reads (a file elsewhere). Usage comes from `agy usage` (1.5.22 or newer), run as each account in a private home that keeps no token, so swapd never sends an Antigravity token itself; the Gemini group's 5-hour and weekly limits are the account's windows, and other groups (`Claude/GPT`) are named ones. Sign-in stays Antigravity's own: sign in there, then `add`. `ignite`, `run`, `add-token` and `add-oauth` are not supported.
+- Antigravity is a provider: `--provider antigravity` lists, measures, adds and switches Google accounts signed in to Antigravity. Its one shared login is the macOS keychain item every Antigravity client reads; off macOS swapd uses the file the CLI falls back to without a keyring, which is untested. Usage comes from `agy usage` (1.5.22 or newer), run as each account in a private home that keeps no token, so swapd never sends an Antigravity token itself; the Gemini group's 5-hour and weekly limits are the account's windows, and other groups (`Claude/GPT`) are named ones. Sign-in stays Antigravity's own: sign in there, then `add`. `ignite`, `run`, `add-token` and `add-oauth` are not supported.
 
 - `list` waits one second in all, not one per provider, for a switch in flight.
 

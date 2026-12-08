@@ -1,10 +1,11 @@
 //! `swapd list` — every provider's accounts, their usage, and the rotation.
 
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use crate::contract::{AccountView, ListPayload, UsageStatus, Window, WindowKind};
 use crate::core::collect::{collect, CollectOpts};
 use crate::core::gating::relevant;
+use crate::core::store::FileLock;
 use crate::ctx::Ctx;
 use crate::driver::{self, Driver, Env};
 use crate::errors::{ErrorCode, Result, SwapdError};
@@ -13,18 +14,21 @@ use crate::output;
 pub fn run(ctx: &Ctx, drivers: &[Box<dyn Driver>]) -> Result<ListPayload> {
     // A status verb behind the app's pump: it degrades
     // (`activeUnreadable: switch-in-progress`) after one second rather than
-    // stalling the pump for the default `engine.lock` timeout. One second for
-    // the verb, not for each provider: they all wait on the same lock.
-    let deadline = Instant::now() + Duration::from_secs(1);
+    // stalling the pump for the default `engine.lock` timeout. The providers
+    // share that lock, so one that stays held is waited out here, once.
+    let beat = Duration::from_secs(1);
+    let lock_wait = match FileLock::acquire(&ctx.home.engine_lock_base(), beat) {
+        Ok(_) => beat,
+        Err(e) if e.code == ErrorCode::Locked => Duration::ZERO,
+        Err(e) => return Err(e),
+    };
+    let opts = CollectOpts {
+        lock_wait,
+        ..CollectOpts::default()
+    };
     let providers = drivers
         .iter()
-        .map(|driver| {
-            let opts = CollectOpts {
-                lock_wait: deadline.saturating_duration_since(Instant::now()),
-                ..CollectOpts::default()
-            };
-            collect(ctx, driver.as_ref(), &opts)
-        })
+        .map(|driver| collect(ctx, driver.as_ref(), &opts))
         .collect::<Result<Vec<_>>>()?;
     Ok(ListPayload {
         schema_version: output::SCHEMA_VERSION,

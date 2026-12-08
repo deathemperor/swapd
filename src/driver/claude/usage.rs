@@ -407,7 +407,7 @@ fn compute_pace(pct: f64, resets_at: Option<&str>, fetched_at: f64) -> Option<Pa
 /// `elapsed_s <= 0`; `compute_pace`'s minimum elapsed span makes that
 /// unreachable here, which is why this returns a plain `bool` and the contract's
 /// field is not optional.
-fn pace_fields(pct: f64, resets_at: Option<&str>, fetched_at: f64) -> Option<Pace> {
+pub(crate) fn pace_fields(pct: f64, resets_at: Option<&str>, fetched_at: f64) -> Option<Pace> {
     let pace = compute_pace(pct, resets_at, fetched_at)?;
     if pace.actual_pct <= 0.0 {
         // No usage yet — nothing to run out of before reset, and no rate to

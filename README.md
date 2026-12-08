@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/deathemperor/swapd/actions/workflows/ci.yml/badge.svg)](https://github.com/deathemperor/swapd/actions/workflows/ci.yml)
 
-swapd is a multi-provider account switcher for AI coding CLIs (Claude Code
-and Gemini CLI today; Codex, Kiro and Grok are planned). It tracks a fleet of
+swapd is a multi-provider account switcher for AI coding CLIs (Claude Code,
+Gemini CLI and Antigravity today; Codex, Kiro and Grok are planned). It tracks a fleet of
 logins per provider, polls each one's usage, and switches the CLI's live
 login when a policy says to — by hand (`switch`, `rotate`) or unattended
 (`auto`). Every verb speaks `--json`, so swapd is as usable as a library
@@ -80,12 +80,13 @@ shape, every verb's effect, `auto`'s NDJSON event stream — is
 |---|---|
 | `SWAPD_HOME` | the data directory, overriding the platform default |
 | `SWAPD_SECRETS` | `file` \| `memory` — overrides the secrets backend (macOS default is the login keychain) |
-| `SWAPD_LIVE_STORE` | `file` \| `keychain` — overrides where the Claude CLI's live login is written |
+| `SWAPD_LIVE_STORE` | `file` \| `keychain` — overrides where the Claude CLI's and Antigravity's live logins are written |
 | `SWAPD_URL_ANTHROPIC_API` | overrides the Anthropic API base URL |
 | `SWAPD_URL_PLATFORM` | overrides the platform (console) base URL |
 | `SWAPD_URL_CLAUDE_WEB` | overrides the base URL `add-oauth`'s authorize page hangs off |
 | `SWAPD_OAUTH_PORT` | overrides the loopback port `add-oauth` listens on (tests only: a real authorization server refuses a redirect its client registration does not name) |
 | `SWAPD_CLAUDE_CLI` | the `claude` binary to run, overriding PATH lookup |
+| `SWAPD_ANTIGRAVITY_CLI` | the `agy` binary to read usage with, overriding the lookup (Infinitus's copy, PATH, `~/.local/bin`) |
 | `SWAPD_SUPERVISED` | set to `1` by a supervisor holding `auto`'s stdin open; the daemon exits when it sees EOF, and re-evaluates at once on any line written to it. Supervised or not, a verb that changes what the daemon decides on wakes it from any process, through `auto.wake` (see Storage) |
 
 ## Storage
@@ -101,6 +102,8 @@ shape, every verb's effect, `auto`'s NDJSON event stream — is
   auto-state.json              cooldowns, quarantine
   credentials/<provider>_<slot>   0600 files (non-macOS; macOS default is the login keychain)
   profiles/<provider>/<slot>/  per-slot run profiles (`ignite`, `run`)
+  antigravity/<account>/       the private home `agy usage` runs in; holds a token
+                               only while it runs
   engine.lock                  the live login's fence: every read of it
                                (list, add, export, run) and every write
   refresh-<provider>-<slot>.lock  held for one slot's token refresh

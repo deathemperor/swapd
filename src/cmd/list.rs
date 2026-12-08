@@ -1,6 +1,6 @@
 //! `swapd list` — every provider's accounts, their usage, and the rotation.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::contract::{AccountView, ListPayload, UsageStatus, Window, WindowKind};
 use crate::core::collect::{collect, CollectOpts};
@@ -13,14 +13,18 @@ use crate::output;
 pub fn run(ctx: &Ctx, drivers: &[Box<dyn Driver>]) -> Result<ListPayload> {
     // A status verb behind the app's pump: it degrades
     // (`activeUnreadable: switch-in-progress`) after one second rather than
-    // stalling the pump for the default `engine.lock` timeout.
-    let opts = CollectOpts {
-        lock_wait: Duration::from_secs(1),
-        ..CollectOpts::default()
-    };
+    // stalling the pump for the default `engine.lock` timeout. One second for
+    // the verb, not for each provider: they all wait on the same lock.
+    let deadline = Instant::now() + Duration::from_secs(1);
     let providers = drivers
         .iter()
-        .map(|driver| collect(ctx, driver.as_ref(), &opts))
+        .map(|driver| {
+            let opts = CollectOpts {
+                lock_wait: deadline.saturating_duration_since(Instant::now()),
+                ..CollectOpts::default()
+            };
+            collect(ctx, driver.as_ref(), &opts)
+        })
         .collect::<Result<Vec<_>>>()?;
     Ok(ListPayload {
         schema_version: output::SCHEMA_VERSION,
